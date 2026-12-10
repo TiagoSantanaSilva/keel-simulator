@@ -627,8 +627,10 @@ $("dl").onclick=async()=>{
   }catch(e){const c=e&&e.code; st.textContent=c==="declined"?"Download cancelled.":c==="rate_limited"?"A download prompt is already open. Try again in a moment.":"Downloads aren't available here."; if(c&&c!=="declined"&&c!=="rate_limited"){$("dl").hidden=true}}
 };
 
-/* ---------------- pages (Results / Assumptions) ---------------- */
-let pageKey="results";
+/* ---------------- pages (Results / Assumptions / Legal notice) ---------------- */
+// The legal notice isn't a tab -- it's reached from the footer link, which shows on every
+// page -- so neither tab is selected while it's open. "#legal" makes it linkable.
+let pageKey=location.hash==="#legal"?"legal":"results";
 function renderPageTabs(){
   tabs("pageTabs",[["results","Results"],["assumptions","Assumptions"]],pageKey,k=>{pageKey=k; applyPage()});
 }
@@ -636,8 +638,13 @@ function applyPage(){
   renderPageTabs();
   $("resultsPage").hidden=pageKey!=="results";
   $("assumptionsPage").hidden=pageKey!=="assumptions";
+  $("legalPage").hidden=pageKey!=="legal";
   if(pageKey==="assumptions") renderAssumptions();
+  try{history.replaceState(null,"",pageKey==="legal"?"#legal":location.pathname+location.search)}catch(e){}
+  window.scrollTo(0,0);
 }
+$("legalLink").addEventListener("click",e=>{e.preventDefault(); pageKey="legal"; applyPage()});
+window.addEventListener("hashchange",()=>{pageKey=location.hash==="#legal"?"legal":(pageKey==="legal"?"results":pageKey); applyPage()});
 
 /* ---------------- loop ---------------- */
 let timer=null, mcTimer=null;
@@ -659,4 +666,4 @@ try{
     localStorage.removeItem("keel-sim-inputs");
   }
 }catch(e){}
-buildControls(); renderPageTabs(); update();
+buildControls(); applyPage(); update();
